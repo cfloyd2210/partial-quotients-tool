@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partial Quotients Teacher Demo</title>
+  <style>
+    :root{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --line:#cbd5e1;
+      --text:#0f172a;
+      --muted:#475569;
+      --accent:#e2e8f0;
+      --ok:#dcfce7;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1400px;
+      margin:0 auto;
+      padding:24px;
+    }
+    h1{margin:0 0 8px 0;font-size:34px}
+    .sub{color:var(--muted);margin-bottom:20px;font-size:18px}
+    .grid{
+      display:grid;
+      grid-template-columns:320px 1fr 320px;
+      gap:20px;
+      align-items:start;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:18px;
+      box-shadow:0 4px 16px rgba(15,23,42,.06);
+    }
+    .title{
+      font-size:22px;
+      font-weight:700;
+      margin-bottom:14px;
+    }
+    label{
+      display:block;
+      font-weight:700;
+      margin:10px 0 6px;
+    }
+    input[type="number"]{
+      width:100%;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      font-size:22px;
+    }
+    button{
+      border:none;
+      background:#e2e8f0;
+      color:#0f172a;
+      border-radius:16px;
+      padding:14px 16px;
+      font-size:18px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    button:hover{filter:brightness(.98)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .full{width:100%}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .badge{
+      background:#f1f5f9;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:8px 12px;
+      font-weight:700;
+    }
+    .stage{
+      position:relative;
+      min-height:740px;
+      overflow:hidden;
+    }
+    .rowtitle{
+      margin:14px 0 8px;
+      font-size:15px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:var(--muted);
+      font-weight:700;
+    }
+    .group{
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:22px;
+      background:#fff;
+      min-height:120px;
+    }
+    .hundreds{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, 74px);
+      gap:10px;
+      align-items:start;
+    }
+    .hundred{
+      width:74px;
+      height:74px;
+      border:2px solid #94a3b8;
+      border-radius:12px;
+      padding:4px;
+      background:#f8fafc;
+      display:grid;
+      grid-template-columns:repeat(10,1fr);
+      grid-template-rows:repeat(10,1fr);
+      gap:1px;
+    }
+    .hundred span,.ten span{
+      background:#94a3b8;
+      border-radius:1px;
+    }
+    .tens{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .ten{
+      width:26px;
+      height:74px;
+      border:2px solid #94a3b8;
+      border-radius:8px;
+      padding:2px;
+      background:#f8fafc;
+      display:grid;
+      grid-template-rows:repeat(10,1fr);
+      gap:1px;
+    }
+    .ones{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .one{
+      width:24px;
+      height:24px;
+      border:2px solid #94a3b8;
+      border-radius:6px;
+      background:#cbd5e1;
+    }
+    .quick{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .quick button{
+      text-align:left;
+      background:#fff;
+      border:1px solid var(--line);
+      min-height:78px;
+    }
+    .small{font-size:13px;color:var(--muted);display:block;margin-top:5px}
+    .quotient{
+      font-size:34px;
+      font-weight:800;
+      line-height:1.4;
+      min-height:54px;
+    }
+    .sum{
+      background:#f1f5f9;
+      border-radius:16px;
+      padding:16px;
+      margin-top:12px;
+      font-size:24px;
+      font-weight:800;
+    }
+    .done{
+      margin-top:12px;
+      border:1px solid #86efac;
+      background:var(--ok);
+      border-radius:16px;
+      padding:14px;
+      font-weight:700;
+    }
+    .step{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+      margin-top:10px;
+    }
+    .fly{
+      position:absolute;
+      left:28px;
+      top:28px;
+      background:#ffffffee;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:14px;
+      box-shadow:0 10px 28px rgba(15,23,42,.14);
+      animation:fly 1.1s ease-in-out forwards;
+      z-index:5;
+      pointer-events:none;
+      max-width:440px;
+    }
+    @keyframes fly{
+      from{transform:translate(0,0) scale(1); opacity:1;}
+      to{transform:translate(620px,-140px) scale(.72); opacity:0;}
+    }
+    .flytitle{font-weight:800;margin-bottom:10px}
+    .controls{display:flex;gap:10px;margin-bottom:8px}
+    @media (max-width:1100px){
+      .grid{grid-template-columns:1fr}
+      .stage{min-height:unset}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Teacher Demo: Partial Quotients with Flying Base-Ten Blocks</h1>
+    <div class="sub">Project this on your screen, choose large chunks, and let students watch hundreds, tens, and ones fly off while the quotient builds.</div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="title">Set the problem</div>
+        <label for="dividend">Dividend</label>
+        <input id="dividend" type="number" min="0" value="864" />
+        <label for="divisor">Divisor</label>
+        <input id="divisor" type="number" min="1" value="4" />
+        <div class="stack" style="margin-top:14px">
+          <button class="full" id="startBtn">Start fresh with these numbers</button>
+          <button class="full" id="demoBtn">Load demo 864 ÷ 4</button>
+        </div>
+        <div class="badges">
+          <div class="badge" id="problemBadge">Current problem: 864 ÷ 4</div>
+          <div class="badge" id="targetBadge">Target quotient: 216</div>
+          <div class="badge" id="finalRemBadge">Final remainder: 0</div>
+        </div>
+      </div>
+
+      <div class="card stage">
+        <div class="title">Base-ten model of the remaining amount</div>
+        <div class="badges">
+          <div class="badge" id="remainingBadge">Remaining: 864</div>
+          <div class="badge" id="quotientBadge">Quotient so far: 0</div>
+        </div>
+
+        <div class="rowtitle" id="hundredsLabel">Hundreds (8)</div>
+        <div class="group hundreds" id="hundredsGroup"></div>
+
+        <div class="rowtitle" id="tensLabel">Tens (6)</div>
+        <div class="group tens" id="tensGroup"></div>
+
+        <div class="rowtitle" id="onesLabel">Ones (4)</div>
+        <div class="group ones" id="onesGroup"></div>
+
+        <div id="flyZone"></div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="title">Teacher demo chunk buttons</div>
+          <div class="quick" id="quickButtons"></div>
+        </div>
+
+        <div class="card">
+          <div class="title">Quotient build</div>
+          <div class="quotient" id="quotientBuild">No chunks yet</div>
+          <div class="sum" id="quotientTotal">Total quotient = 0</div>
+          <div id="doneBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="title">Step log</div>
+          <div id="stepLog" style="color:#475569">Each subtraction will appear here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let state = {
+    dividend: 864,
+    divisor: 4,
+    remainder: 864,
+    chunks: [],
+    flying: false
+  };
+
+  function buildBlocks(value){
+    return {
+      hundreds: Math.floor(value/100),
+      tens: Math.floor((value%100)/10),
+      ones: value%10
+    };
+  }
+
+  function el(tag, cls, text){
+    const node = document.createElement(tag);
+    if(cls) node.className = cls;
+    if(text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderHundreds(count){
+    const wrap = document.getElementById('hundredsGroup');
+    wrap.innerHTML = '';
+    if(count === 0){ wrap.textContent = 'None left'; return; }
+    for(let i=0;i<count;i++){
+      const box = el('div','hundred');
+      for(let j=0;j<100;j++) box.appendChild(el('span'));
+      wrap.appendChild(box);
+    }
+  }
+
+  function renderTens(count){
+    const wrap = document.getElementById('tensGroup');
+    wrap.innerHTML = '';
+    if(count === 0){ wrap.textContent = 'None left'; return; }
+    for(let i=0;i<count;i++){
+      const box = el('div','ten');
+      for(let j=0;j<10;j++) box.appendChild(el('span'));
+      wrap.appendChild(box);
+    }
+  }
+
+  function renderOnes(count){
+    const wrap = document.getElementById('onesGroup');
+    wrap.innerHTML = '';
+    if(count === 0){ wrap.textContent = 'None left'; return; }
+    for(let i=0;i<count;i++) wrap.appendChild(el('div','one'));
+  }
+
+  function quickOptions(){
+    const r = state.remainder, d = state.divisor;
+    const merged = [
+      1000,100,50,20,10,5,2,1
+    ].map(m => ({multiplier:m, amount:m*d}))
+      .filter(x => x.amount > 0 && x.amount <= r);
+
+    const seen = new Set();
+    return merged.filter(x=>{
+      const k = x.multiplier + '-' + x.amount;
+      if(seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function renderQuickButtons(){
+    const wrap = document.getElementById('quickButtons');
+    wrap.innerHTML = '';
+    const opts = quickOptions();
+    if(!opts.length){
+      wrap.textContent = 'No chunk fits the current remainder.';
+      return;
+    }
+    opts.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.disabled = state.flying;
+      btn.innerHTML = 'Subtract ' + opt.amount + '<span class="small">(' + opt.multiplier + ' × ' + state.divisor + ')</span>';
+      btn.onclick = ()=>subtractChunk(opt.multiplier);
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderQuotient(){
+    const build = document.getElementById('quotientBuild');
+    const total = state.chunks.reduce((s,c)=>s+c.multiplier,0);
+    document.getElementById('quotientTotal').textContent = 'Total quotient = ' + total;
+    document.getElementById('quotientBadge').textContent = 'Quotient so far: ' + total;
+
+    if(!state.chunks.length){
+      build.textContent = 'No chunks yet';
+    } else {
+      build.textContent = state.chunks.map(c=>c.multiplier).join(' + ');
+    }
+
+    const done = document.getElementById('doneBox');
+    done.innerHTML = '';
+    if(state.chunks.length && state.remainder < state.divisor){
+      const box = el('div','done','Finished: ' + state.dividend + ' ÷ ' + state.divisor + ' = ' + total + ' remainder ' + state.remainder);
+      done.appendChild(box);
+    }
+  }
+
+  function renderSteps(){
+    const log = document.getElementById('stepLog');
+    log.innerHTML = '';
+    if(!state.chunks.length){
+      log.textContent = 'Each subtraction will appear here.';
+      return;
+    }
+    let running = state.dividend;
+    state.chunks.forEach((c,i)=>{
+      const next = running - c.amount;
+      const step = el('div','step');
+      step.innerHTML = '<div><strong>Step ' + (i+1) + '</strong> &nbsp; <span style="color:#475569">+' + c.multiplier + ' to quotient</span></div>'
+        + '<div style="margin-top:8px;font-size:18px">' + running + ' − ' + c.amount + ' → ' + next + '</div>';
+      log.appendChild(step);
+      running = next;
+    });
+  }
+
+  function renderProblemBadges(){
+    const q = Math.floor(state.dividend / state.divisor);
+    const r = state.dividend % state.divisor;
+    document.getElementById('problemBadge').textContent = 'Current problem: ' + state.dividend + ' ÷ ' + state.divisor;
+    document.getElementById('targetBadge').textContent = 'Target quotient: ' + q;
+    document.getElementById('finalRemBadge').textContent = 'Final remainder: ' + r;
+  }
+
+  function render(){
+    const blocks = buildBlocks(state.remainder);
+    document.getElementById('remainingBadge').textContent = 'Remaining: ' + state.remainder;
+    document.getElementById('hundredsLabel').textContent = 'Hundreds (' + blocks.hundreds + ')';
+    document.getElementById('tensLabel').textContent = 'Tens (' + blocks.tens + ')';
+    document.getElementById('onesLabel').textContent = 'Ones (' + blocks.ones + ')';
+    renderHundreds(blocks.hundreds);
+    renderTens(blocks.tens);
+    renderOnes(blocks.ones);
+    renderQuickButtons();
+    renderQuotient();
+    renderSteps();
+    renderProblemBadges();
+  }
+
+  function launchFlyingChunk(amount){
+    const flyZone = document.getElementById('flyZone');
+    const fly = el('div','fly');
+    fly.appendChild(el('div','flytitle','Chunk removed: ' + amount));
+
+    const b = buildBlocks(amount);
+    if(b.hundreds){
+      fly.appendChild(el('div','rowtitle','Hundreds'));
+      const h = el('div','hundreds');
+      for(let i=0;i<b.hundreds;i++){
+        const box = el('div','hundred');
+        for(let j=0;j<100;j++) box.appendChild(el('span'));
+        h.appendChild(box);
+      }
+      fly.appendChild(h);
+    }
+    if(b.tens){
+      fly.appendChild(el('div','rowtitle','Tens'));
+      const t = el('div','tens');
+      for(let i=0;i<b.tens;i++){
+        const box = el('div','ten');
+        for(let j=0;j<10;j++) box.appendChild(el('span'));
+        t.appendChild(box);
+      }
+      fly.appendChild(t);
+    }
+    if(b.ones){
+      fly.appendChild(el('div','rowtitle','Ones'));
+      const o = el('div','ones');
+      for(let i=0;i<b.ones;i++) o.appendChild(el('div','one'));
+      fly.appendChild(o);
+    }
+
+    fly.addEventListener('animationend', ()=>{
+      fly.remove();
+      state.flying = false;
+      render();
+    });
+    flyZone.appendChild(fly);
+  }
+
+  function subtractChunk(multiplier){
+    const amount = multiplier * state.divisor;
+    if(state.flying || amount <= 0 || amount > state.remainder) return;
+    state.flying = true;
+    state.remainder -= amount;
+    state.chunks.push({multiplier, amount});
+    render();
+    launchFlyingChunk(amount);
+  }
+
+  function startFresh(){
+    const dividend = Math.max(0, parseInt(document.getElementById('dividend').value || '0', 10) || 0);
+    const divisor = Math.max(1, parseInt(document.getElementById('divisor').value || '1', 10) || 1);
+    state = { dividend, divisor, remainder: dividend, chunks: [], flying: false };
+    document.getElementById('flyZone').innerHTML = '';
+    render();
+  }
+
+  document.getElementById('startBtn').onclick = startFresh;
+  document.getElementById('demoBtn').onclick = ()=>{
+    document.getElementById('dividend').value = 864;
+    document.getElementById('divisor').value = 4;
+    startFresh();
+  };
+
+  render();
+</script>
+</body>
+</html>
